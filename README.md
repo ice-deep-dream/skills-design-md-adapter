@@ -16,6 +16,19 @@
 
 ---
 
+## 👀 一图胜千言
+
+<p align="center">
+  <img src="./public/select.png" alt="Step 3 视觉气质对比 · 用户在浏览器里挑选设计规范" width="100%" />
+</p>
+
+<p align="center">
+  <em>Step 3 · 视觉气质对比页 —— skill 自动生成的对比 HTML，让你先看效果、再决定用哪个品牌。<br />
+  上图示例：<strong>Notion / Linear / Vercel</strong> 三方案并排，每张卡片都是同一段业务内容（图库管理），只把 tokens 换成各品牌的原值 + 兼容度评分。</em>
+</p>
+
+---
+
 ## 🌐 在线预览
 
 74 个品牌的可视化总览页（GitHub Pages 托管）：

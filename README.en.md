@@ -16,6 +16,19 @@
 
 ---
 
+## 👀 A Picture is Worth 1000 Words
+
+<p align="center">
+  <img src="./public/select.png" alt="Step 3 visual style comparison · pick a design spec in your browser" width="100%" />
+</p>
+
+<p align="center">
+  <em>Step 3 · Visual style comparison — the skill auto-generates a comparison HTML so you can pick by look, not by hex codes.<br />
+  Example above: <strong>Notion / Linear / Vercel</strong> side by side, each rendering the same business content (an image gallery) but with the brand's own tokens + a compatibility score.</em>
+</p>
+
+---
+
 ## 🌐 Live Preview
 
 Visual atlas of all 74 brands (hosted on GitHub Pages):
