@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>选择设计气质 · Design Style Picker</title>
+<!--
+  =========================================================
+  Step 3 · 视觉气质对比卡（参数化模板）
+  =========================================================
+  用法：由 design-md-adapter skill 使用。
+  Skill 会：
+    1. 从 brands-index.md 里挑 3 个候选品牌
+    2. 复制这个文件到项目根 → design-style-picker.html
+    3. 直接把下方 <script> 里 BRANDS 数组的 3 项替换成候选品牌
+    4. 用户浏览器打开，在底部点选 → 告诉 AI 选了哪个
+  =========================================================
+-->
+<style>
+  /* 中性画廊外壳 —— 让展品说话 */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ece7dd;
+    color: #1a1512;
+    font-family: "Georgia", "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: 48px 32px 96px;
+    background-image:
+      radial-gradient(circle at 15% 5%, rgba(0,0,0,0.03), transparent 45%),
+      radial-gradient(circle at 85% 95%, rgba(0,0,0,0.04), transparent 45%);
+    min-height: 100vh;
+  }
+
+  /* 页头 */
+  .picker-hero {
+    max-width: 1280px;
+    margin: 0 auto 40px;
+    text-align: center;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-family: "Courier New", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: #7a6f5f;
+    padding: 5px 14px;
+    border: 1px solid rgba(0,0,0,0.14);
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .title {
+    font-size: clamp(36px, 5.5vw, 60px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .title em { font-style: italic; color: #8a3324; }
+  .desc {
+    max-width: 640px;
+    margin: 0 auto;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: #4a4238;
+  }
+
+  /* 3 卡片网格 */
+  .compare-grid {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 960px) { .compare-grid { grid-template-columns: 1fr; } }
+
+  /* 卡片外壳 */
+  .style-card {
+    background: #fff;
+    border: 2px solid rgba(0,0,0,0.08);
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 12px 40px -20px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    min-height: 520px;
+    cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s;
+    position: relative;
+  }
+  .style-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(138, 51, 36, 0.4);
+  }
+  .style-card.selected {
+    border-color: #8a3324;
+    box-shadow: 0 0 0 4px rgba(138, 51, 36, 0.15), 0 24px 48px -24px rgba(0,0,0,0.3);
+  }
+  .card-badge {
+    position: absolute;
+    top: 12px; left: 12px;
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.85);
+    color: rgba(0,0,0,0.55);
+    padding: 4px 10px;
+    border-radius: 3px;
+    z-index: 20;
+    backdrop-filter: blur(4px);
+  }
+  .card-badge.on-dark { background: rgba(0,0,0,0.4); color: rgba(255,255,255,0.85); }
+
+  /* 舞台 —— 三个演示区叠加：mini nav / hero / buttons row */
+  .stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 340px;
+  }
+
+  /* Mini nav 演示 */
+  .demo-nav {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+  }
+  .demo-nav__logo { font-weight: 700; }
+  .demo-nav__links { display: flex; gap: 14px; opacity: 0.7; }
+
+  /* Hero 演示 */
+  .demo-hero {
+    flex: 1;
+    padding: 32px 24px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .demo-hero__brand {
+    font-size: 10.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin-bottom: 10px;
+  }
+  .demo-hero__title {
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .demo-hero__desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+    opacity: 0.7;
+    margin-bottom: 20px;
+    max-width: 260px;
+  }
+
+  /* 按钮组演示 */
+  .demo-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .demo-btn {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+  }
+  .demo-btn:active { transform: scale(0.96); }
+  .demo-btn--ghost {
+    background: transparent !important;
+    border: 1px solid currentColor !important;
+  }
+
+  /* 元信息条 */
+  .meta {
+    border-top: 1px dashed rgba(0,0,0,0.12);
+    background: #fafaf7;
+    padding: 12px 16px;
+    font-family: "Courier New", monospace;
+    font-size: 10.5px;
+    color: #6a6055;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+  }
+  .meta .k { color: #a89986; }
+  .meta .v { color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .swatch {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 2px;
+    border: 1px solid rgba(0,0,0,0.18);
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  /* 底部单选栏 */
+  .picker-footer {
+    max-width: 1280px;
+    margin: 48px auto 0;
+    padding: 24px 32px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    box-shadow: 0 4px 24px -8px rgba(0,0,0,0.15);
+    position: sticky;
+    bottom: 20px;
+  }
+  .picker-footer__label {
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: #7a6f5f;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .picker-footer__hint {
+    flex: 1;
+    font-size: 14px;
+    color: #4a4238;
+  }
+  .picker-footer__hint code {
+    background: #f2eee7;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: #8a3324;
+  }
+  .selection-display {
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+    font-weight: 700;
+    color: #8a3324;
+    padding: 8px 16px;
+    background: #f5e9d4;
+    border-radius: 4px;
+    min-width: 100px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<header class="picker-hero">
+  <span class="eyebrow">Step 3 · Choose your visual style</span>
+  <h1 class="title">选一个<em>视觉气质</em></h1>
+  <p class="desc">
+    以下 3 个方案来自 74 个 DESIGN.md 品牌规范中最适合你项目的候选。
+    每张卡片展示<strong>同一组件的三种设计语言</strong>：导航、标题、按钮。
+    不涉及骨架结构，只对比"感觉"。
+  </p>
+</header>
+
+<div class="compare-grid" id="grid"></div>
+
+<div class="picker-footer">
+  <div class="picker-footer__label">你的选择</div>
+  <div class="picker-footer__hint">
+    点击上方任意卡片，然后回到对话告诉 AI：<code>我选 1</code>（或 2 / 3）
+  </div>
+  <div class="selection-display" id="selection">未选</div>
+</div>
+
+<script>
+/* =========================================================
+   Skill 只需要在这里替换 3 个品牌对象
+   BRANDS = [{...}, {...}, {...}]
+   ========================================================= */
+const BRANDS = [
+  /* {{OPTION_1}} */
+  {
+    slug: 'notion',
+    name: 'Notion',
+    tag: '温暖极简 · 衬线标题 · 中庸圆角',
+    canvas: '#ffffff', ink: '#1a1a1a', primary: '#5645d4', onPrimary: '#ffffff',
+    radius: '8px', font: '"Charter","Georgia",serif',
+    style: 'flat', cta: 'rect', dark: false,
+    compat: '95% 与 Element Plus / Ant 5 兼容', route: 'A · 主题覆盖',
+    scenes: '文档 / 笔记 / CMS / 内容型产品'
+  },
+  /* {{OPTION_2}} */
+  {
+    slug: 'linear.app',
+    name: 'Linear',
+    tag: '极简精准 · 深色紫调 · 8px 圆角',
+    canvas: '#010102', ink: '#f7f8f8', primary: '#5e6ad2', onPrimary: '#ffffff',
+    radius: '8px', font: '"Inter","Helvetica Neue",sans-serif',
+    style: 'grid', cta: 'rect', dark: true,
+    compat: '90% 与 Arco / Naive 兼容', route: 'A · 主题覆盖',
+    scenes: '工程工具 / 项目管理 / 开发者产品'
+  },
+  /* {{OPTION_3}} */
+  {
+    slug: 'stripe',
+    name: 'Stripe',
+    tag: '招牌紫渐变 · 全 pill 按钮 · 精致',
+    canvas: '#ffffff', ink: '#0d253d', primary: '#533afd', onPrimary: '#ffffff',
+    radius: '9999px', font: '"Helvetica Neue","Inter",sans-serif',
+    style: 'gradient',
+    gradient: 'linear-gradient(135deg,#a5f3fc 0%,#c084fc 45%,#533afd 100%)',
+    cta: 'pill', dark: false,
+    compat: '75% 需要额外写 hero 渐变', route: 'A · 主题+局部重写',
+    scenes: '金融 / 支付 / 品牌营销站'
+  }
+];
+
+/* 渲染 */
+const grid = document.getElementById('grid');
+const selectionEl = document.getElementById('selection');
+
+BRANDS.forEach((b, idx) => {
+  const card = document.createElement('article');
+  card.className = 'style-card';
+  card.dataset.index = idx + 1;
+
+  // 生成背景
+  let bg = b.canvas;
+  if (b.style === 'gradient' && b.gradient) bg = b.gradient;
+
+  // 网格装饰
+  let deco = '';
+  if (b.style === 'grid') {
+    deco = `<span style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:24px 24px;pointer-events:none;"></span>`;
+  }
+
+  // 按钮样式
+  let btnStyle = '';
+  if (b.cta === 'pill')    btnStyle = `border-radius:9999px;padding:9px 20px;`;
+  if (b.cta === 'rect')    btnStyle = `border-radius:${b.radius};padding:9px 18px;`;
+  if (b.cta === 'square')  btnStyle = `border-radius:0;padding:11px 22px;text-transform:uppercase;letter-spacing:0.15em;font-size:11px;`;
+
+  const titleWeight = 600;
+
+  card.innerHTML = `
+    <span class="card-badge ${b.dark ? 'on-dark' : ''}">方案 ${String(idx+1).padStart(2,'0')} · ${b.name.toUpperCase()}</span>
+    <div class="stage" style="background:${bg};color:${b.ink};font-family:${b.font};position:relative;">
+      ${deco}
+
+      <div class="demo-nav" style="border-bottom-color:${b.dark?'rgba(255,255,255,0.08)':'rgba(0,0,0,0.06)'};">
+        <span class="demo-nav__logo" style="color:${b.primary};">${b.name}</span>
+        <div class="demo-nav__links">
+          <span>Docs</span><span>Blog</span><span>Login</span>
+        </div>
+      </div>
+
+      <div class="demo-hero">
+        <div class="demo-hero__brand" style="color:${b.primary};">${b.tag}</div>
+        <div class="demo-hero__title" style="font-weight:${titleWeight};">
+          Build something great.
+        </div>
+        <div class="demo-hero__desc">
+          适用场景：${b.scenes}
+        </div>
+        <div class="demo-buttons">
+          <button class="demo-btn" style="background:${b.primary};color:${b.onPrimary};font-family:inherit;${btnStyle}">
+            Get started
+          </button>
+          <button class="demo-btn demo-btn--ghost" style="color:${b.primary};font-family:inherit;${btnStyle}">
+            Learn more
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="meta">
+      <span class="k">canvas</span><span class="v"><span class="swatch" style="background:${b.canvas}"></span>${b.canvas}</span>
+      <span class="k">primary</span><span class="v"><span class="swatch" style="background:${b.primary}"></span>${b.primary}</span>
+      <span class="k">radius</span><span class="v">${b.radius}</span>
+      <span class="k">route</span><span class="v">${b.route}</span>
+      <span class="k">兼容</span><span class="v" style="grid-column:span 2;">${b.compat}</span>
+    </div>
+  `;
+
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.style-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    selectionEl.textContent = `方案 ${idx + 1}`;
+    selectionEl.style.background = b.primary;
+    selectionEl.style.color = b.onPrimary;
+  });
+
+  grid.appendChild(card);
+});
+</script>
+
+</body>
+</html>

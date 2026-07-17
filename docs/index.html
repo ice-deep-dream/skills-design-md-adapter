@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design Atlas · 74 brands · skills-design-md-adapter</title>
+<meta name="description" content="Visual atlas of 74 curated brand DESIGN.md specs. Powered by skills-design-md-adapter — an AI skill that ports brand design systems into your real front-end project." />
+<style>
+  /* =========================================================
+     全局中性外壳 —— 博物馆展签风，让展品说话
+     ========================================================= */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ece7dd;
+    color: #1a1512;
+    font-family: "Georgia", "Times New Roman", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    padding: 48px 24px 96px;
+    background-image:
+      radial-gradient(circle at 15% 5%, rgba(0,0,0,0.03), transparent 45%),
+      radial-gradient(circle at 85% 95%, rgba(0,0,0,0.04), transparent 45%);
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* 页头 */
+  .page-hero {
+    max-width: 1360px;
+    margin: 0 auto 32px;
+    text-align: center;
+    padding: 24px 0 40px;
+  }
+  .page-eyebrow {
+    display: inline-block;
+    font-family: "Courier New", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: #7a6f5f;
+    padding: 5px 14px;
+    border: 1px solid rgba(0,0,0,0.14);
+    border-radius: 999px;
+    margin-bottom: 22px;
+  }
+  .page-title {
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin-bottom: 14px;
+  }
+  .page-title em {
+    font-style: italic;
+    color: #8a3324;
+  }
+  .page-desc {
+    max-width: 720px;
+    margin: 0 auto;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: #4a4238;
+  }
+  .page-stat {
+    display: inline-flex;
+    gap: 20px;
+    margin-top: 24px;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    color: #7a6f5f;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .page-stat span strong { color: #1a1512; font-size: 13px; }
+
+  /* 分类标题 */
+  .cat-header {
+    max-width: 1360px;
+    margin: 56px auto 20px;
+    display: flex;
+    align-items: baseline;
+    gap: 18px;
+    padding: 0 4px;
+    border-bottom: 1px solid rgba(0,0,0,0.14);
+    padding-bottom: 12px;
+  }
+  .cat-header__num {
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    color: #a89986;
+    letter-spacing: 0.15em;
+  }
+  .cat-header__name {
+    font-size: 22px;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-style: italic;
+  }
+  .cat-header__count {
+    margin-left: auto;
+    font-family: "Courier New", monospace;
+    font-size: 11px;
+    color: #a89986;
+    letter-spacing: 0.1em;
+  }
+
+  /* 卡片网格 */
+  .gallery {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  /* 卡片外壳（每张卡都是同样的骨架：舞台 + 元信息条） */
+  .card {
+    position: relative;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 10px 32px -20px rgba(0,0,0,0.18);
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.06), 0 24px 48px -24px rgba(0,0,0,0.28);
+  }
+  .card__tag {
+    position: absolute;
+    top: 10px; left: 10px;
+    font-family: "Courier New", monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,0.85);
+    color: rgba(0,0,0,0.55);
+    padding: 3px 8px;
+    border-radius: 2px;
+    z-index: 5;
+    backdrop-filter: blur(4px);
+  }
+  .card__tag.on-dark {
+    background: rgba(0,0,0,0.4);
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* 舞台（每个品牌自定义样式，只改这块） */
+  .stage {
+    flex: 1;
+    padding: 40px 26px 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+  .stage__brand {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    opacity: 0.65;
+    margin-bottom: 12px;
+  }
+  .stage__title {
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .stage__desc {
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: 0.75;
+    margin-bottom: 18px;
+  }
+  .stage__cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    cursor: pointer;
+    border: none;
+    align-self: flex-start;
+    transition: transform 0.15s, filter 0.2s;
+  }
+  .stage__cta:active { transform: scale(0.96); }
+  .stage__cta:hover { filter: brightness(1.1); }
+
+  /* 元信息条 */
+  .meta {
+    border-top: 1px dashed rgba(0,0,0,0.12);
+    background: #fafaf7;
+    padding: 10px 14px;
+    font-family: "Courier New", monospace;
+    font-size: 9.5px;
+    color: #6a6055;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3px 12px;
+  }
+  .meta .k { color: #a89986; }
+  .meta .v { color: #333; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .swatch {
+    display: inline-block;
+    width: 7px; height: 7px;
+    border-radius: 1.5px;
+    border: 1px solid rgba(0,0,0,0.18);
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+
+  /* 页脚 */
+  .page-foot {
+    max-width: 1360px;
+    margin: 96px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    text-align: center;
+    font-family: "Courier New", monospace;
+    font-size: 10.5px;
+    color: #8a7f6f;
+    letter-spacing: 0.1em;
+  }
+</style>
+</head>
+<body>
+
+<header class="page-hero">
+  <span class="page-eyebrow">Design · Comparative · Atlas</span>
+  <h1 class="page-title">74 个品牌，<em>同一张卡片</em></h1>
+  <p class="page-desc">
+    按目录 <code>design-md/</code> 分类枚举所有品牌，每张卡片用完全一致的结构（标题 · 副文案 · 主 CTA），
+    只把品牌的 <code>canvas / primary / ink / radius / font</code> 换成规范里的原值。
+    卡片下方元信息条列出该品牌的核心 token 数值。
+  </p>
+  <div class="page-stat">
+    <span><strong>74</strong> BRANDS</span>
+    <span><strong>10</strong> CATEGORIES</span>
+    <span><strong>1</strong> LAYOUT</span>
+  </div>
+  <div style="margin-top:24px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+    <a href="https://github.com/ice-deep-dream/skills-design-md-adapter"
+       style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:#1a1512;color:#faf9f5;font-family:'Courier New',monospace;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;border-radius:4px;">
+      ⭐ GitHub Repo
+    </a>
+    <a href="https://github.com/ice-deep-dream/skills-design-md-adapter#readme"
+       style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:transparent;color:#1a1512;font-family:'Courier New',monospace;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(0,0,0,0.2);border-radius:4px;">
+      📖 Read README
+    </a>
+    <a href="https://github.com/VoltAgent/awesome-design-md"
+       style="display:inline-flex;align-items:center;gap:6px;padding:8px 16px;background:transparent;color:#7a6f5f;font-family:'Courier New',monospace;font-size:11.5px;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(0,0,0,0.14);border-radius:4px;">
+      Data · VoltAgent
+    </a>
+  </div>
+</header>
+
+<!-- 用 JS 生成，避免手写 73 段重复 DOM。所有样式已内联到 CSS 变量。 -->
+<div id="app"></div>
+
+<footer class="page-foot">
+  SOURCE · awesome-design-md-main / design-md · YAML front-matter tokens
+</footer>
+
+<script>
+/* =========================================================
+   73 个品牌的核心 token —— 直接从各自 DESIGN.md 提取
+   字段：id, name, category, canvas, ink, primary, onPrimary,
+        radius (按钮圆角 px 或 '9999px'), font (显示字体),
+        style ('flat' | 'gradient' | 'grid' | 'accentbar' | 'noise'),
+        cta ('pill' | 'rect' | 'square' | 'uppercase' | 'ghost')
+   ========================================================= */
+const BRANDS = [
+  /* ===== AI & LLM ===== */
+  { id:'claude', name:'Claude', cat:'AI', canvas:'#faf9f5', ink:'#141413', primary:'#cc785c', onPrimary:'#fff', radius:'6px', font:'"Charter","Georgia",serif', style:'flat', cta:'rect', tag:'Anthropic AI · Terracotta editorial' },
+  { id:'cohere', name:'Cohere', cat:'AI', canvas:'#ffffff', ink:'#212121', primary:'#17171c', onPrimary:'#edfce9', radius:'999px', font:'"Helvetica Neue",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#edfce9 0%,#f9d4a3 45%,#f7a4bb 100%)', cta:'pill', tag:'Enterprise LLM · Vibrant gradients' },
+  { id:'elevenlabs', name:'ElevenLabs', cat:'AI', canvas:'#0c0a09', ink:'#f5f5f5', primary:'#f5f5f5', onPrimary:'#0c0a09', radius:'8px', font:'"Inter","Helvetica Neue",sans-serif', style:'flat', cta:'rect', tag:'AI voice · Dark cinematic', dark:true },
+  { id:'minimax', name:'MiniMax', cat:'AI', canvas:'#0a0a0a', ink:'#fff', primary:'#00ffb2', onPrimary:'#000', radius:'0px', font:'"Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Chinese AI · Neon dark', dark:true },
+  { id:'mistral.ai', name:'Mistral AI', cat:'AI', canvas:'#faf5f5', ink:'#1a1a2e', primary:'#f04e23', onPrimary:'#fff', radius:'0px', font:'"Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Open LLM · French minimalism' },
+  { id:'ollama', name:'Ollama', cat:'AI', canvas:'#ffffff', ink:'#0a0a0a', primary:'#0a0a0a', onPrimary:'#fff', radius:'6px', font:'"Menlo","Monaco",monospace', style:'flat', cta:'rect', tag:'Local LLMs · Terminal-first' },
+  { id:'opencode.ai', name:'OpenCode', cat:'AI', canvas:'#0d1117', ink:'#f0f6fc', primary:'#58a6ff', onPrimary:'#fff', radius:'6px', font:'"Menlo",monospace', style:'flat', cta:'rect', tag:'AI coding · Dev dark theme', dark:true },
+  { id:'replicate', name:'Replicate', cat:'AI', canvas:'#ffffff', ink:'#111', primary:'#111', onPrimary:'#fff', radius:'4px', font:'"IBM Plex Mono",monospace', style:'flat', cta:'rect', tag:'ML models API · Code-forward' },
+  { id:'runwayml', name:'Runway', cat:'AI', canvas:'#0a0a0a', ink:'#fff', primary:'#fff', onPrimary:'#000', radius:'999px', font:'"Times New Roman",serif', style:'flat', cta:'pill', tag:'AI creative tools · Film festival', dark:true },
+  { id:'together.ai', name:'Together AI', cat:'AI', canvas:'#f7f7f2', ink:'#1a1a1a', primary:'#3730a3', onPrimary:'#fff', radius:'4px', font:'"Söhne",Helvetica,sans-serif', style:'grid', cta:'rect', tag:'Open AI infra · Blueprint style' },
+  { id:'voltagent', name:'VoltAgent', cat:'AI', canvas:'#000', ink:'#fff', primary:'#10b981', onPrimary:'#000', radius:'4px', font:'"JetBrains Mono",monospace', style:'flat', cta:'rect', tag:'Agent framework · Emerald terminal', dark:true },
+  { id:'x.ai', name:'xAI', cat:'AI', canvas:'#000', ink:'#fff', primary:'#fff', onPrimary:'#000', radius:'0px', font:'"Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Musk AI · Stark monochrome', dark:true },
+
+  /* ===== DevTools & IDEs ===== */
+  { id:'cursor', name:'Cursor', cat:'DevTools', canvas:'#f7f7f4', ink:'#26251e', primary:'#f54e00', onPrimary:'#fff', radius:'8px', font:'"Söhne","Helvetica Neue",sans-serif', style:'flat', cta:'rect', tag:'AI code editor · Orange sleek' },
+  { id:'expo', name:'Expo', cat:'DevTools', canvas:'#ffffff', ink:'#171717', primary:'#000', onPrimary:'#fff', radius:'8px', font:'"Inter",sans-serif', style:'flat', cta:'rect', tag:'React Native · Code-centric' },
+  { id:'lovable', name:'Lovable', cat:'DevTools', canvas:'#ffffff', ink:'#1a1a1a', primary:'#ff5470', onPrimary:'#fff', radius:'12px', font:'"Inter",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#ffd6e0 0%,#ffe4c7 50%,#c7d9ff 100%)', cta:'rect', tag:'AI builder · Playful gradients' },
+  { id:'raycast', name:'Raycast', cat:'DevTools', canvas:'#111', ink:'#fff', primary:'#ff6363', onPrimary:'#fff', radius:'8px', font:'"Inter",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#1a1a1a,#3a1a4a 60%,#1a1a1a)', cta:'rect', tag:'Productivity launcher · Vibrant', dark:true },
+  { id:'superhuman', name:'Superhuman', cat:'DevTools', canvas:'#1b1938', ink:'#fff', primary:'#c8b8ff', onPrimary:'#1b1938', radius:'6px', font:'"Söhne",sans-serif', style:'flat', cta:'rect', tag:'Fast email · Purple glow', dark:true },
+  { id:'vercel', name:'Vercel', cat:'DevTools', canvas:'#ffffff', ink:'#171717', primary:'#171717', onPrimary:'#fff', radius:'999px', font:'"Geist","Inter",sans-serif', style:'flat', cta:'pill', tag:'Deploy platform · Black & white' },
+  { id:'warp', name:'Warp', cat:'DevTools', canvas:'#0a0912', ink:'#f0f0f0', primary:'#6f4bff', onPrimary:'#fff', radius:'6px', font:'"Menlo",monospace', style:'flat', cta:'rect', tag:'Modern terminal · Block UI', dark:true },
+
+  /* ===== Backend / Database / DevOps ===== */
+  { id:'clickhouse', name:'ClickHouse', cat:'Backend', canvas:'#0a0a0a', ink:'#fff', primary:'#faff69', onPrimary:'#000', radius:'0px', font:'"IBM Plex Sans",sans-serif', style:'flat', cta:'square', tag:'Analytics DB · Yellow tech', dark:true },
+  { id:'composio', name:'Composio', cat:'Backend', canvas:'#0f0f0f', ink:'#fff', primary:'#0007cd', onPrimary:'#fff', radius:'6px', font:'"Inter",sans-serif', style:'flat', cta:'rect', tag:'Tool integration · Colorful icons', dark:true },
+  { id:'hashicorp', name:'HashiCorp', cat:'Backend', canvas:'#000', ink:'#fff', primary:'#2b89ff', onPrimary:'#fff', radius:'2px', font:'"HashiCorp Sans",sans-serif', style:'flat', cta:'rect', tag:'Infra automation · Enterprise', dark:true },
+  { id:'mongodb', name:'MongoDB', cat:'Backend', canvas:'#ffffff', ink:'#001e2b', primary:'#00ed64', onPrimary:'#001e2b', radius:'6px', font:'"Euclid Circular","Inter",sans-serif', style:'flat', cta:'rect', tag:'Document DB · Green leaf' },
+  { id:'posthog', name:'PostHog', cat:'Backend', canvas:'#1d0f37', ink:'#fff', primary:'#f9bd2b', onPrimary:'#1d0f37', radius:'6px', font:'"Matter","Inter",sans-serif', style:'flat', cta:'rect', tag:'Product analytics · Hedgehog', dark:true },
+  { id:'sanity', name:'Sanity', cat:'Backend', canvas:'#0a0a0a', ink:'#fff', primary:'#ff4d3a', onPrimary:'#fff', radius:'4px', font:'"Söhne",sans-serif', style:'flat', cta:'rect', tag:'Headless CMS · Coral CTA', dark:true },
+  { id:'sentry', name:'Sentry', cat:'Backend', canvas:'#181225', ink:'#fff', primary:'#ff45a8', onPrimary:'#fff', radius:'4px', font:'"Rubik",sans-serif', style:'flat', cta:'rect', tag:'Error monitoring · Pink-purple', dark:true },
+  { id:'supabase', name:'Supabase', cat:'Backend', canvas:'#1c1c1c', ink:'#f0f0f0', primary:'#3ecf8e', onPrimary:'#003c1e', radius:'6px', font:'"Circular",sans-serif', style:'flat', cta:'rect', tag:'Open Firebase · Emerald dark', dark:true },
+
+  /* ===== Productivity & SaaS ===== */
+  { id:'cal', name:'Cal.com', cat:'Productivity', canvas:'#ffffff', ink:'#111', primary:'#111', onPrimary:'#fff', radius:'8px', font:'"Inter",sans-serif', style:'flat', cta:'rect', tag:'OSS scheduling · Neutral' },
+  { id:'intercom', name:'Intercom', cat:'Productivity', canvas:'#f5f1ec', ink:'#111', primary:'#111', onPrimary:'#fff', radius:'999px', font:'"Söhne",sans-serif', style:'flat', cta:'pill', tag:'Customer messaging · Warm cream' },
+  { id:'linear.app', name:'Linear', cat:'Productivity', canvas:'#010102', ink:'#f7f8f8', primary:'#5e6ad2', onPrimary:'#fff', radius:'8px', font:'"Linear Display","Inter",sans-serif', style:'grid', cta:'rect', tag:'Issue tracking · Ultra-minimal', dark:true },
+  { id:'mintlify', name:'Mintlify', cat:'Productivity', canvas:'#ffffff', ink:'#0f172a', primary:'#0e9f6e', onPrimary:'#fff', radius:'8px', font:'"Inter",sans-serif', style:'flat', cta:'rect', tag:'Docs platform · Reading-optimized' },
+  { id:'notion', name:'Notion', cat:'Productivity', canvas:'#ffffff', ink:'#1a1a1a', primary:'#5645d4', onPrimary:'#fff', radius:'8px', font:'"Charter","Georgia",serif', style:'flat', cta:'rect', tag:'Workspace · Serif warmth' },
+  { id:'resend', name:'Resend', cat:'Productivity', canvas:'#000', ink:'#fff', primary:'#fff', onPrimary:'#000', radius:'6px', font:'"IBM Plex Mono",monospace', style:'flat', cta:'rect', tag:'Email API · Minimal mono', dark:true },
+  { id:'zapier', name:'Zapier', cat:'Productivity', canvas:'#faf7f5', ink:'#201515', primary:'#ff4a00', onPrimary:'#fff', radius:'999px', font:'"Zapier Sans","Söhne",sans-serif', style:'flat', cta:'pill', tag:'Automation · Warm orange' },
+
+  /* ===== Design & Creative ===== */
+  { id:'airtable', name:'Airtable', cat:'Design', canvas:'#ffffff', ink:'#181d26', primary:'#181d26', onPrimary:'#fff', radius:'6px', font:'"TWK Everett","Inter",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#fdd8d8 0%,#fef3c7 40%,#c7e6ff 100%)', cta:'rect', tag:'Spreadsheet-DB · Colorful' },
+  { id:'clay', name:'Clay', cat:'Design', canvas:'#f5efe6', ink:'#2a241d', primary:'#e8562b', onPrimary:'#fff', radius:'999px', font:'"Söhne Breit","Georgia",serif', style:'gradient', gradient:'radial-gradient(circle at 30% 30%,#ffd0b3,#f5efe6 70%)', cta:'pill', tag:'Creative agency · Organic soft' },
+  { id:'figma', name:'Figma', cat:'Design', canvas:'#ffffff', ink:'#000', primary:'#000', onPrimary:'#fff', radius:'999px', font:'"Whyte","Helvetica Neue",sans-serif', style:'flat', cta:'pill', tag:'Design tool · Multi-color playful' },
+  { id:'framer', name:'Framer', cat:'Design', canvas:'#090909', ink:'#fff', primary:'#fff', onPrimary:'#000', radius:'999px', font:'"Inter",sans-serif', style:'flat', cta:'pill', tag:'Web builder · Black & blue', dark:true },
+  { id:'miro', name:'Miro', cat:'Design', canvas:'#ffffff', ink:'#050038', primary:'#ffd02f', onPrimary:'#050038', radius:'4px', font:'"Wix Madefor","Inter",sans-serif', style:'flat', cta:'rect', tag:'Visual collab · Yellow accent' },
+  { id:'webflow', name:'Webflow', cat:'Design', canvas:'#080a0f', ink:'#fff', primary:'#4353ff', onPrimary:'#fff', radius:'6px', font:'"Inter",sans-serif', style:'flat', cta:'rect', tag:'Visual web · Blue polished', dark:true },
+
+  /* ===== Fintech & Crypto ===== */
+  { id:'binance', name:'Binance', cat:'Fintech', canvas:'#181a20', ink:'#eaecef', primary:'#fcd535', onPrimary:'#181a20', radius:'4px', font:'"BinancePlex","Helvetica Neue",sans-serif', style:'flat', cta:'rect', tag:'Crypto exchange · Yellow', dark:true },
+  { id:'coinbase', name:'Coinbase', cat:'Fintech', canvas:'#ffffff', ink:'#0a0b0d', primary:'#0052ff', onPrimary:'#fff', radius:'999px', font:'"Coinbase Sans","Inter",sans-serif', style:'flat', cta:'pill', tag:'Crypto · Trust blue' },
+  { id:'kraken', name:'Kraken', cat:'Fintech', canvas:'#0a0a1a', ink:'#fff', primary:'#7132f5', onPrimary:'#fff', radius:'6px', font:'"Inter",sans-serif', style:'flat', cta:'rect', tag:'Crypto trading · Purple dark', dark:true },
+  { id:'mastercard', name:'Mastercard', cat:'Fintech', canvas:'#f5eee0', ink:'#141413', primary:'#f37421', onPrimary:'#141413', radius:'999px', font:'"MasterCard","Söhne",sans-serif', style:'flat', cta:'pill', tag:'Payments · Warm cream' },
+  { id:'revolut', name:'Revolut', cat:'Fintech', canvas:'#0a0a0a', ink:'#fff', primary:'#0666eb', onPrimary:'#fff', radius:'999px', font:'"Aeonik","Inter",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#0a0a0a,#1a2340 60%,#0a0a0a)', cta:'pill', tag:'Digital banking · Gradient cards', dark:true },
+  { id:'stripe', name:'Stripe', cat:'Fintech', canvas:'#ffffff', ink:'#0d253d', primary:'#533afd', onPrimary:'#fff', radius:'999px', font:'"sohne-var","Helvetica Neue",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#a5f3fc 0%,#c084fc 45%,#533afd 100%)', cta:'pill', tag:'Payment infra · Signature gradient' },
+  { id:'wise', name:'Wise', cat:'Fintech', canvas:'#163300', ink:'#9fe870', primary:'#9fe870', onPrimary:'#163300', radius:'999px', font:'"Wise Sans","Inter",sans-serif', style:'flat', cta:'pill', tag:'Money transfer · Bright green', dark:true },
+
+  /* ===== E-commerce & Retail ===== */
+  { id:'airbnb', name:'Airbnb', cat:'Ecommerce', canvas:'#ffffff', ink:'#222', primary:'#ff385c', onPrimary:'#fff', radius:'8px', font:'"Cereal","Circular",sans-serif', style:'flat', cta:'rect', tag:'Travel · Warm coral' },
+  { id:'meta', name:'Meta Store', cat:'Ecommerce', canvas:'#ffffff', ink:'#1c1e21', primary:'#0064e0', onPrimary:'#fff', radius:'6px', font:'"Optimistic Display","Inter",sans-serif', style:'flat', cta:'rect', tag:'Tech retail · Meta blue' },
+  { id:'nike', name:'Nike', cat:'Ecommerce', canvas:'#ffffff', ink:'#111', primary:'#111', onPrimary:'#fff', radius:'999px', font:'"Futura","Helvetica Neue",sans-serif', style:'flat', cta:'pill', tag:'Athletic · Massive Futura' },
+  { id:'shopify', name:'Shopify', cat:'Ecommerce', canvas:'#0f1614', ink:'#fff', primary:'#00ff88', onPrimary:'#0f1614', radius:'999px', font:'"ABC Diatype","Inter",sans-serif', style:'flat', cta:'pill', tag:'E-commerce · Neon green', dark:true },
+  { id:'starbucks', name:'Starbucks', cat:'Ecommerce', canvas:'#f6f0e6', ink:'#1e3932', primary:'#00754a', onPrimary:'#fff', radius:'999px', font:'"SoDoSans","Helvetica Neue",sans-serif', style:'flat', cta:'pill', tag:'Coffee retail · Earth green' },
+
+  /* ===== Media & Consumer Tech ===== */
+  { id:'apple', name:'Apple', cat:'Media', canvas:'#ffffff', ink:'#1d1d1f', primary:'#0066cc', onPrimary:'#fff', radius:'999px', font:'"SF Pro Display",-apple-system,sans-serif', style:'flat', cta:'pill', tag:'Consumer tech · Photography-first' },
+  { id:'hp', name:'HP', cat:'Media', canvas:'#ffffff', ink:'#1a1a1a', primary:'#024ad8', onPrimary:'#fff', radius:'0px', font:'"Forma DJR Micro","Inter",sans-serif', style:'flat', cta:'square', tag:'PC maker · Electric blue' },
+  { id:'ibm', name:'IBM', cat:'Media', canvas:'#ffffff', ink:'#161616', primary:'#0f62fe', onPrimary:'#fff', radius:'0px', font:'"IBM Plex Sans",sans-serif', style:'flat', cta:'square', tag:'Enterprise · Carbon design' },
+  { id:'nvidia', name:'NVIDIA', cat:'Media', canvas:'#000', ink:'#fff', primary:'#76b900', onPrimary:'#000', radius:'0px', font:'"NVIDIA Sans","Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'GPU computing · Green-black', dark:true },
+  { id:'pinterest', name:'Pinterest', cat:'Media', canvas:'#ffffff', ink:'#111', primary:'#e60023', onPrimary:'#fff', radius:'999px', font:'"Pinterest Sans","Helvetica Neue",sans-serif', style:'flat', cta:'pill', tag:'Visual discovery · Red masonry' },
+  { id:'playstation', name:'PlayStation', cat:'Media', canvas:'#0f1c2e', ink:'#fff', primary:'#00c1e5', onPrimary:'#fff', radius:'4px', font:'"SST","Helvetica Neue",sans-serif', style:'flat', cta:'rect', tag:'Gaming · Cyan channels', dark:true },
+  { id:'spacex', name:'SpaceX', cat:'Media', canvas:'#000', ink:'#fff', primary:'#fff', onPrimary:'#000', radius:'0px', font:'"D-DIN","Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Space tech · Stark futuristic', dark:true },
+  { id:'spotify', name:'Spotify', cat:'Media', canvas:'#121212', ink:'#fff', primary:'#1ed760', onPrimary:'#000', radius:'999px', font:'"CircularSp","Helvetica Neue",sans-serif', style:'flat', cta:'pill', tag:'Music · Vibrant green', dark:true },
+  { id:'theverge', name:'The Verge', cat:'Media', canvas:'#fafaf5', ink:'#000', primary:'#8a4dff', onPrimary:'#fff', radius:'0px', font:'"Manuka","Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Tech mag · Acid-mint ultraviolet' },
+  { id:'uber', name:'Uber', cat:'Media', canvas:'#ffffff', ink:'#000', primary:'#000', onPrimary:'#fff', radius:'0px', font:'"Uber Move","Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Mobility · Bold B&W urban' },
+  { id:'vodafone', name:'Vodafone', cat:'Media', canvas:'#ffffff', ink:'#0a0a0a', primary:'#e60000', onPrimary:'#fff', radius:'0px', font:'"Vodafone","Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Telecom · Monumental uppercase' },
+  { id:'wired', name:'WIRED', cat:'Media', canvas:'#f5f2ed', ink:'#111', primary:'#0000ee', onPrimary:'#fff', radius:'0px', font:'"WIRED Serif","Times New Roman",serif', style:'flat', cta:'square', tag:'Tech mag · Newspaper density' },
+
+  /* ===== Automotive ===== */
+  { id:'bmw', name:'BMW', cat:'Automotive', canvas:'#ffffff', ink:'#262626', primary:'#1c69d4', onPrimary:'#fff', radius:'999px', font:'"BMW Group",Helvetica,sans-serif', style:'flat', cta:'pill', tag:'Luxury auto · Precision German' },
+  { id:'bmw-m', name:'BMW M', cat:'Automotive', canvas:'#000', ink:'#fff', primary:'#0066b1', onPrimary:'#fff', radius:'0px', font:'"BMW M",Helvetica,sans-serif', style:'accentbar', cta:'square', tag:'Performance · M colors', dark:true },
+  { id:'bugatti', name:'Bugatti', cat:'Automotive', canvas:'#000', ink:'#fff', primary:'#fff', onPrimary:'#000', radius:'0px', font:'"Times New Roman",serif', style:'flat', cta:'square', tag:'Hypercar · Cinema-black austere', dark:true },
+  { id:'ferrari', name:'Ferrari', cat:'Automotive', canvas:'#181818', ink:'#fff', primary:'#da291c', onPrimary:'#fff', radius:'0px', font:'"FerrariSans","Helvetica Neue",sans-serif', style:'accentbar', cta:'square', tag:'Luxury auto · Rosso Corsa', dark:true },
+  { id:'lamborghini', name:'Lamborghini', cat:'Automotive', canvas:'#000', ink:'#fff', primary:'#d4a940', onPrimary:'#000', radius:'0px', font:'"LamboType","Helvetica Neue",sans-serif', style:'flat', cta:'square', tag:'Luxury auto · Black cathedral gold', dark:true },
+  { id:'renault', name:'Renault', cat:'Automotive', canvas:'#ffffff', ink:'#000', primary:'#efdf00', onPrimary:'#000', radius:'0px', font:'"NouvelR","Helvetica Neue",sans-serif', style:'gradient', gradient:'linear-gradient(135deg,#c4f5ff 0%,#ffd8f5 50%,#fff5c4 100%)', cta:'square', tag:'French auto · Aurora gradient' },
+  { id:'tesla', name:'Tesla', cat:'Automotive', canvas:'#ffffff', ink:'#171a20', primary:'#171a20', onPrimary:'#fff', radius:'4px', font:'"Universal Sans","Helvetica Neue",sans-serif', style:'flat', cta:'rect', tag:'EV · Radical subtraction' },
+
+  /* ===== Retro ===== */
+  { id:'dell-1996', name:'Dell (1996)', cat:'Retro', canvas:'#ffffff', ink:'#000', primary:'#e91d2a', onPrimary:'#fff', radius:'0px', font:'"Helvetica","Arial Black",sans-serif', style:'flat', cta:'square', tag:'1996 catalog · Black frame ribbon' },
+  { id:'nintendo-2001', name:'Nintendo (2001)', cat:'Retro', canvas:'#8890b8', ink:'#fff', primary:'#ffa500', onPrimary:'#000', radius:'6px', font:'"Arial Black","Helvetica",sans-serif', style:'flat', cta:'rect', tag:'Y2K console · Brushed periwinkle' }
+];
+
+/* 分类映射 */
+const CATEGORIES = [
+  { key:'AI',           label:'AI & LLM 平台',        num:'01' },
+  { key:'DevTools',     label:'开发者工具 & IDE',      num:'02' },
+  { key:'Backend',      label:'后端 · 数据库 · DevOps', num:'03' },
+  { key:'Productivity', label:'生产力 & SaaS',         num:'04' },
+  { key:'Design',       label:'设计 & 创意工具',       num:'05' },
+  { key:'Fintech',      label:'金融科技 & 加密',       num:'06' },
+  { key:'Ecommerce',    label:'电商 & 零售',           num:'07' },
+  { key:'Media',        label:'媒体 & 消费科技',       num:'08' },
+  { key:'Automotive',   label:'汽车',                  num:'09' },
+  { key:'Retro',        label:'复古专题',              num:'10' }
+];
+
+/* 渲染逻辑 */
+const app = document.getElementById('app');
+let brandIndex = 0;
+
+CATEGORIES.forEach(cat => {
+  const list = BRANDS.filter(b => b.cat === cat.key);
+  if (!list.length) return;
+
+  const header = document.createElement('div');
+  header.className = 'cat-header';
+  header.innerHTML = `
+    <span class="cat-header__num">${cat.num}</span>
+    <span class="cat-header__name">${cat.label}</span>
+    <span class="cat-header__count">${list.length} BRANDS</span>
+  `;
+  app.appendChild(header);
+
+  const grid = document.createElement('div');
+  grid.className = 'gallery';
+
+  list.forEach(b => {
+    brandIndex++;
+    const card = document.createElement('article');
+    card.className = 'card';
+
+    // 生成背景样式
+    let bg = b.canvas;
+    if (b.style === 'gradient' && b.gradient) bg = b.gradient;
+
+    // 按钮样式
+    let btnStyle = '';
+    if (b.cta === 'pill')     btnStyle = `border-radius:999px;padding:9px 20px;`;
+    if (b.cta === 'rect')     btnStyle = `border-radius:${b.radius};padding:9px 18px;`;
+    if (b.cta === 'square')   btnStyle = `border-radius:0;padding:11px 22px;text-transform:uppercase;letter-spacing:0.15em;font-size:11px;`;
+    if (b.cta === 'uppercase')btnStyle = `border-radius:${b.radius};padding:11px 22px;text-transform:uppercase;letter-spacing:0.1em;`;
+
+    // 特殊装饰
+    let deco = '';
+    if (b.style === 'accentbar') {
+      deco = `<span style="position:absolute;top:26px;left:26px;width:3px;height:32px;background:${b.primary};"></span>`;
+    }
+    if (b.style === 'grid') {
+      deco = `<span style="position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:24px 24px;pointer-events:none;"></span>`;
+    }
+
+    // 标题字重
+    const titleWeight = (b.cat === 'Retro' || b.id === 'nike' || b.id === 'vodafone' || b.id === 'uber' || b.id === 'spotify') ? 800 : 600;
+    const titleTransform = (b.id === 'nike' || b.id === 'vodafone' || b.id === 'ferrari' || b.id === 'uber') ? 'uppercase' : 'none';
+
+    card.innerHTML = `
+      <span class="card__tag ${b.dark ? 'on-dark' : ''}">${String(brandIndex).padStart(2,'0')} · ${b.id.toUpperCase()}</span>
+      <div class="stage" style="background:${bg};color:${b.ink};font-family:${b.font};${b.style==='accentbar'?'padding-left:44px;':''}">
+        ${deco}
+        <div class="stage__brand" style="color:${b.primary};">${b.name}</div>
+        <div class="stage__title" style="font-weight:${titleWeight};text-transform:${titleTransform};">
+          The Fun to Drive.
+        </div>
+        <div class="stage__desc">${b.tag}</div>
+        <button class="stage__cta" style="background:${b.primary};color:${b.onPrimary};font-family:inherit;${btnStyle}">
+          ${b.cta === 'square' ? 'DISCOVER' : 'Get started'}
+        </button>
+      </div>
+      <div class="meta">
+        <span class="k">canvas</span><span class="v"><span class="swatch" style="background:${b.canvas}"></span>${b.canvas}</span>
+        <span class="k">primary</span><span class="v"><span class="swatch" style="background:${b.primary}"></span>${b.primary}</span>
+        <span class="k">radius</span><span class="v">${b.radius}</span>
+        <span class="k">style</span><span class="v">${b.style}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  app.appendChild(grid);
+});
+</script>
+
+</body>
+</html>
